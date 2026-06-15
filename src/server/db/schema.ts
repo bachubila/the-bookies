@@ -132,3 +132,36 @@ export const verification = sqliteTable(
   }),
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
+
+
+// books table
+export const books = sqliteTable("books", (d)=>({
+  id:  d
+      .text({ length: 255 })
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+  author: d.text().notNull().default("Unknown Author"),
+     country: d.text(),
+    imageLink: d.text().notNull(),
+    language: d.text().notNull(),
+    link: d.text().notNull(),
+    pages: d.integer().notNull(),
+    title: d.text().notNull().unique(),
+    year: d.integer().notNull(),
+    price: d.numeric({mode: "number"}),
+    category: d.text({length: 30}).notNull()
+}),
+(t)=>[index("book_by_author_idx").on(t.author), index("book_by_category_idx").on(t.category)]);
+
+//sales table
+export const sales = sqliteTable("sales", (d)=>({
+  id:   d
+      .text({ length: 255 })
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+  userId: d.text().references(()=>user.id),
+  bookId: d.text().references(()=>books.id),
+}));
+
