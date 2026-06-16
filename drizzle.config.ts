@@ -8,5 +8,5 @@ export default {
   dbCredentials: {
     url: env.DATABASE_URL,
   },
-  tablesFilter: ["the_bookies_*"],
+  tablesFilter: ["user", "account", "session", "verification", "post", "books", "orders", "orderItems"],
 } satisfies Config;

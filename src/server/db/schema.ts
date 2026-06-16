@@ -154,14 +154,48 @@ export const books = sqliteTable("books", (d)=>({
 }),
 (t)=>[index("book_by_author_idx").on(t.author), index("book_by_category_idx").on(t.category)]);
 
-//sales table
-export const sales = sqliteTable("sales", (d)=>({
-  id:   d
-      .text({ length: 255 })
-      .notNull()
-      .primaryKey()
-      .$defaultFn(() => crypto.randomUUID()),
-  userId: d.text().references(()=>user.id),
-  bookId: d.text().references(()=>books.id),
+// orders table
+export const orders = sqliteTable("orders", (d) => ({
+  id: d
+    .text({ length: 255 })
+    .notNull()
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: d.text({ length: 255 }).notNull().references(() => user.id),
+  stripePaymentIntentId: d.text({ length: 255 }),
+  status: d.text({ length: 20 }).notNull().default("pending"),
+  totalAmount: d.integer().notNull(),
+  createdAt: d
+    .integer({ mode: "timestamp" })
+    .default(sql`(unixepoch())`)
+    .notNull(),
+  updatedAt: d.integer({ mode: "timestamp" }).$onUpdate(() => new Date()),
+}));
+
+export const ordersRelations = relations(orders, ({ one, many }) => ({
+  user: one(user, { fields: [orders.userId], references: [user.id] }),
+  items: many(orderItems),
+}));
+
+// order items table
+export const orderItems = sqliteTable("orderItems", (d) => ({
+  id: d
+    .text({ length: 255 })
+    .notNull()
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  orderId: d.text({ length: 255 }).notNull().references(() => orders.id),
+  bookId: d.text({ length: 255 }).notNull().references(() => books.id),
+  quantity: d.integer().notNull().default(1),
+  unitPrice: d.integer().notNull(),
+  createdAt: d
+    .integer({ mode: "timestamp" })
+    .default(sql`(unixepoch())`)
+    .notNull(),
+}));
+
+export const orderItemsRelations = relations(orderItems, ({ one }) => ({
+  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
+  book: one(books, { fields: [orderItems.bookId], references: [books.id] }),
 }));
 

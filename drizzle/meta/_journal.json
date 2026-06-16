@@ -15,6 +15,13 @@
       "when": 1781567617665,
       "tag": "0001_yummy_whirlwind",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1781569682345,
+      "tag": "0002_fat_doctor_strange",
+      "breakpoints": true
     }
   ]
 }
