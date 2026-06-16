@@ -2,12 +2,14 @@ import Link from "next/link";
 
 import { getSession } from "~/server/better-auth/server";
 import { SignOutButton } from "~/components/sign-out";
+import { CartBadge } from "~/components/cart-badge";
 import { Catalog } from "~/components/catalog";
 import { db } from "~/server/db";
-import { books as bookTable} from "~/server/db/schema";
+import { books as bookTable } from "~/server/db/schema";
 
 export default async function Home() {
   const session = await getSession();
+  const dbBooks = await db.select().from(bookTable);
 
   if (!session?.session) {
     return (
@@ -36,12 +38,12 @@ export default async function Home() {
     );
   }
 
-  const books = await db.select().from(bookTable).limit(100)
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#2e026d] to-[#15162c] text-white">
       <nav className="flex w-full items-center justify-between border-b border-white/10 px-6 py-4">
         <span className="text-xl font-bold">The Bookies</span>
         <div className="flex items-center gap-4">
+          <CartBadge />
           <span className="text-sm text-white/60">{session.user.name}</span>
           <SignOutButton />
         </div>
@@ -53,7 +55,16 @@ export default async function Home() {
           <p className="mt-1 text-white/60">Browse our collection of classic literature.</p>
         </div>
 
-        <Catalog books={books} />
+        {dbBooks.length === 0 ? (
+          <p className="py-16 text-center text-white/40">
+            No books in the database yet.{" "}
+            <Link href="/checkout" className="text-purple-400 underline">
+              Seed the database
+            </Link>
+          </p>
+        ) : (
+          <Catalog books={dbBooks} />
+        )}
       </main>
     </div>
   );

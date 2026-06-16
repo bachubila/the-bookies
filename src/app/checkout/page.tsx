@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
-import { sql } from "drizzle-orm";
 import { getSession } from "~/server/better-auth/server";
-import { db } from "~/server/db";
-import { books as bookTable } from "~/server/db/schema";
+import { CartContent } from "./cart-content";
 
 export default async function Checkout() {
   const session = await getSession();
@@ -11,18 +9,17 @@ export default async function Checkout() {
     redirect("/sign-in");
   }
 
-  const result = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(bookTable);
-
-  const bookCount = result[0]?.count ?? 0;
-
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-[#2e026d] to-[#15162c] text-white">
-      <h1 className="text-3xl font-bold">Checkout</h1>
-      <p className="text-white/60">
-        Welcome, {session.user.name}! Books in DB: <strong>{bookCount}</strong>
-      </p>
+    <div className="min-h-screen bg-gradient-to-b from-[#2e026d] to-[#15162c] text-white">
+      <nav className="flex w-full items-center justify-between border-b border-white/10 px-6 py-4">
+        <span className="text-xl font-bold">The Bookies</span>
+        <span className="text-sm text-white/60">{session.user.name}</span>
+      </nav>
+
+      <main className="mx-auto max-w-2xl px-4 py-8">
+        <h1 className="mb-6 text-3xl font-bold">Checkout</h1>
+        <CartContent />
+      </main>
     </div>
   );
 }
