@@ -147,7 +147,7 @@ export const books = sqliteTable("books", (d)=>({
     language: d.text().notNull(),
     link: d.text().notNull(),
     pages: d.integer().notNull(),
-    title: d.text().notNull().unique(),
+    title: d.text().notNull(),
     year: d.integer().notNull(),
     price: d.numeric({mode: "number"}),
     category: d.text({length: 30}).notNull()
